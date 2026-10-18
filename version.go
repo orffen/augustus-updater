@@ -22,6 +22,7 @@ func localVersion() (string, error) {
 		}
 		return "", fmt.Errorf("local version file unreadable: %w", err)
 	}
+
 	return strings.TrimSpace(string(ver)), nil
 }
 

@@ -23,14 +23,17 @@ func applyUpdate(url string) error {
 	if err := downloadUpdate(context.Background(), url, outFile); err != nil {
 		return err
 	}
+
 	if err := os.Chmod(outFile, 0755); err != nil {
 		_ = os.Remove(outFile)
 		return fmt.Errorf("couldn't make AppImage executable: %w", err)
 	}
+
 	if err := os.Rename(outFile, exe); err != nil {
 		_ = os.Remove(outFile)
 		return fmt.Errorf("couldn't deploy new AppImage: %w", err)
 	}
+
 	return nil
 }
 
@@ -42,5 +45,6 @@ func runProgram() error {
 	if err := cmd.Start(); err != nil {
 		return err
 	}
+
 	return nil
 }

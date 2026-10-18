@@ -34,6 +34,7 @@ func applyUpdate(updateURL string) error {
 	if err != nil {
 		return fmt.Errorf("invalid update url: %w", err)
 	}
+
 	replacer := strings.NewReplacer(
 		"augustus", "assets",
 		"windows", "development",
@@ -67,6 +68,7 @@ func applyUpdate(updateURL string) error {
 			return unzip(unzipCtx, file)
 		})
 	}
+
 	return unzipGrp.Wait()
 }
 
@@ -76,6 +78,7 @@ func unzip(ctx context.Context, file string) error {
 		return fmt.Errorf("couldn't open zip %v: %w", file, err)
 	}
 	defer func() { _ = r.Close() }()
+
 	return fs.WalkDir(r, ".", func(path string, d fs.DirEntry, err error) error {
 		if err != nil || path == "." {
 			return err
@@ -89,15 +92,18 @@ func unzip(ctx context.Context, file string) error {
 		if err := ctx.Err(); err != nil {
 			return fmt.Errorf("unzip aborted: %w", err)
 		}
+
 		src, err := r.Open(path)
 		if err != nil {
 			return err
 		}
+
 		dst, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0644)
 		if err != nil {
 			_ = src.Close()
 			return err
 		}
+
 		_, err = io.Copy(dst, src)
 		// cleanup first
 		_ = dst.Close()
@@ -105,6 +111,7 @@ func unzip(ctx context.Context, file string) error {
 		if err != nil { // io.Copy error
 			return err
 		}
+
 		return nil
 	})
 }
@@ -121,5 +128,6 @@ func runProgram() error {
 	if err != nil {
 		return err
 	}
+
 	return nil
 }

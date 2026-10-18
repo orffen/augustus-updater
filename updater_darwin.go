@@ -31,13 +31,16 @@ func init() {
 	if err != nil {
 		fatalError(fmt.Errorf("couldn't find home directory: %w", err))
 	}
+
 	appDataDir := filepath.Join(home, "Library", "Application Support", "Augustus Updater")
 	if err := os.MkdirAll(appDataDir, 0755); err != nil {
 		fatalError(fmt.Errorf("couldn't create %s: %w", appDataDir, err))
 	}
+
 	if err := os.Chdir(appDataDir); err != nil {
 		fatalError(fmt.Errorf("couldn't change to directory %s: %w", appDataDir, err))
 	}
+
 	appLocation = filepath.Join(appDataDir, dstApp)
 	outFile = filepath.Join(os.TempDir(), "augustus_unstable.dmg")
 }
@@ -46,12 +49,15 @@ func applyUpdate(url string) error {
 	if err := downloadUpdate(context.Background(), url, outFile); err != nil {
 		return err
 	}
+
 	if err := installFromDMG(outFile); err != nil {
 		return err
 	}
+
 	if err := os.Remove(outFile); err != nil {
 		return fmt.Errorf("couldn't remove temporary file %v: %w", outFile, err)
 	}
+
 	return nil
 }
 
@@ -61,13 +67,16 @@ func installFromDMG(dmgFile string) error {
 		return fmt.Errorf("failed to mount DMG: %v", err)
 	}
 	defer func() { _ = exec.Command("hdiutil", "detach", mountPoint, "-quiet").Run() }()
+
 	src := filepath.Join(mountPoint, srcApp)
 	_ = os.RemoveAll(appLocation)
 	copyCmd := exec.Command("cp", "-R", src, appLocation) // rely on macOS utilities to preserve attributes
 	if err := copyCmd.Run(); err != nil {
 		return fmt.Errorf("couldn't copy app: %v", err)
 	}
+
 	_ = exec.Command("xattr", "-srd", "com.apple.quarantine", appLocation).Run() // GateKeeper for Augustus Unstable
+
 	return nil
 }
 
@@ -76,5 +85,6 @@ func runProgram() error {
 	if err := cmd.Start(); err != nil {
 		return err
 	}
+
 	return nil
 }

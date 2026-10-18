@@ -68,21 +68,25 @@ func main() {
 		fmt.Fprintf(os.Stderr, "Error parsing template: %v\n", err)
 		os.Exit(1)
 	}
+
 	file, err := os.Create("Info.plist")
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error creating Info.plist: %v\n", err)
 		os.Exit(1)
 	}
 	defer func() { _ = file.Close() }()
+
 	err = tmpl.Execute(file, data)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error executing template: %v\n", err)
 		os.Exit(1)
 	}
+
 	fmt.Printf("Wrote Info.plist for %s\n", ver)
 	if err := os.WriteFile("launcher", []byte(launcherScript), 0755); err != nil {
 		fmt.Fprintf(os.Stderr, "Error creating launcher script: %v", err)
 		os.Exit(1)
 	}
+
 	fmt.Printf("Wrote launcher script for %s\n", ver)
 }
