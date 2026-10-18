@@ -13,6 +13,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/briandowns/spinner"
 	"golang.org/x/mod/semver"
 )
 
@@ -34,15 +35,18 @@ func main() {
 	if err != nil {
 		showError("Couldn't check updater version:", err)
 	}
+
 	if semver.Compare(updaterVer, version) == 1 {
 		fmt.Println(colorUpdate+"New updater version", updaterVer, "is available! Download from", updaterURL+colorReset)
 		time.Sleep(3 * time.Second)
 	}
+
 	fmt.Println("Checking for latest Augustus unstable version...")
 	lastURL, err := localVersion()
 	if err != nil {
 		showError("Couldn't read local version:", err)
 	}
+
 	if url, err := getDownloadURL(regex); err != nil {
 		showError("Couldn't find download URL:", err)
 		if lastURL == "" {
@@ -50,13 +54,20 @@ func main() {
 		}
 	} else {
 		if lastURL != url {
-			fmt.Println("Updating, please wait...")
+			s := spinner.New(spinner.CharSets[26], 500*time.Millisecond)
+			s.Prefix = "Updating, please wait"
+			s.FinalMSG = "Update complete!\n"
+			s.Start()
+
 			if err := applyUpdate(url); err != nil {
 				fatalError("Couldn't apply update:", err)
 			}
+
 			if err := writeVersion(url); err != nil {
 				showError("Couldn't write local version:", err)
 			}
+
+			s.Stop()
 		} else {
 			fmt.Println("Already up to date.")
 		}
@@ -64,6 +75,7 @@ func main() {
 	if err := runProgram(); err != nil {
 		fatalError("Couldn't start Augustus Unstable:", err)
 	}
+
 	time.Sleep(100 * time.Millisecond)
 	os.Exit(0)
 }
