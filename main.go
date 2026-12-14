@@ -55,8 +55,9 @@ func main() {
 	} else {
 		if lastURL != url {
 			s := spinner.New(spinner.CharSets[26], 500*time.Millisecond)
-			s.Prefix = "Updating, please wait"
+			s.Prefix = colorUpdate + "Updating, please wait" + colorReset
 			s.FinalMSG = "Update complete!\n"
+			s.Color("green")
 			s.Start()
 
 			if err := applyUpdate(url); err != nil {
